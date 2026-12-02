@@ -269,7 +269,7 @@ This allows individual use cases to be tested independently and deterministicall
 | Technology            | Description       |
 | --------------------- | ----------------- |
 | ASP.NET Core          | Web API framework |
-| .NET 10               | Runtime           |
+| .NET 11               | Runtime           |
 | Entity Framework Core | ORM               |
 | PostgreSQL            | Database          |
 | JWT                   | Authentication    |
