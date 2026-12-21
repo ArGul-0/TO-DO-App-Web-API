@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.CookiePolicy;
 using Microsoft.AspNetCore.HttpOverrides;
 using Serilog;
+using System.Net;
 using ToDoApp.Application;
 using ToDoApp.Infrastructure.DependencyInjection;
 using ToDoApp.WebApi.Endpoints;
@@ -36,7 +37,12 @@ namespace ToDoApp.WebApi
 
             app.UseForwardedHeaders(new ForwardedHeadersOptions
             {
-                ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+                ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
+                KnownProxies =
+                {
+                    IPAddress.Parse("172.30.0.2")
+                },
+                ForwardLimit = 1
             });
 
             app.UseRateLimiter();

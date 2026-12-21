@@ -13,6 +13,8 @@
       interval: 10s # Check Every 10 Seconds
       retries: 5 # Retry Up To 5 Times Before Marking As Unhealthy
       timeout: 5s # Timeout After 5 Seconds
+    networks:
+      - todoapp-network
 
   seq:
     image: datalust/seq:2026.2
@@ -25,9 +27,11 @@
       - "5341:80"
     volumes:
       - seq_data:/data
+    networks:
+      - todoapp-network
 
   nginx:
-    image: argul0/todoapp-nginx:1.0.0
+    image: argul0/todoapp-nginx:1.0.1
     restart: always # Always Restart The Container If It Stops
     ports:
       - "80:80"
@@ -35,6 +39,9 @@
     depends_on:
       api:
         condition: service_healthy
+    networks:
+      todoapp-network:
+        ipv4_address: 172.30.0.2
 
   api:
     image: argul0/todoapp-api:2.7.0 # Use The Published Docker Image From Docker Hub For Current Version
@@ -49,7 +56,6 @@
           condition: service_healthy # Ensure The API Waits For PostgreSQL To Be Healthy Before Starting
     volumes:
     - dataprotection_keys:/root/.aspnet/DataProtection-Keys
-
     expose:
       - "80"
     healthcheck:
@@ -57,6 +63,8 @@
       interval: 10s # Check Every 10 Seconds
       retries: 5 # Retry Up To 5 Times Before Marking As Unhealthy
       timeout: 3s # Timeout After 3 Seconds
+    networks:
+      - todoapp-network
 
 
 
@@ -64,3 +72,10 @@ volumes:
   pgdata: # Define A Named Volume For PostgreSQL Data Persistence
   seq_data: # Define A Named Volume For Seq Data Persistence
   dataprotection_keys:
+  
+networks:
+  todoapp-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
