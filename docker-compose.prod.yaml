@@ -44,7 +44,7 @@
         ipv4_address: 172.30.0.2
 
   api:
-    image: argul0/todoapp-api:2.7.0 # Use The Published Docker Image From Docker Hub For Current Version
+    image: argul0/todoapp-api:2.8.0 # Use The Published Docker Image From Docker Hub For Current Version
     restart: always # Always Restart The Container If It Stops
     environment:
       ASPNETCORE_ENVIRONMENT: Production # Set The ASP.NET Core Environment To Production
