@@ -1,20 +1,22 @@
-﻿services:
+
+services:
   postgres:
-    image: postgres:19.0 # Use The Official PostgreSQL Image From Docker Hub
-    restart: always # Always Restart The Container If It Stops
+    image: postgres:19.0
+    restart: always
     environment:
-      POSTGRES_DB: ToDoAppDb # Set The Default Database Name
-      POSTGRES_USER: Admin # Set The Default Database User
-      POSTGRES_PASSWORD: Admin # Set The Default Database Password
+      POSTGRES_DB: ToDoAppDb
+      POSTGRES_USER: Admin
+      POSTGRES_PASSWORD: Admin
     volumes:
-      - pgdata:/var/lib/postgresql # Persist Data In A Docker Volume
+      - pgdata:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U Admin -d ToDoAppDb"] # Check If PostgreSQL Is Ready To Accept Connections
-      interval: 10s # Check Every 10 Seconds
-      retries: 5 # Retry Up To 5 Times Before Marking As Unhealthy
-      timeout: 5s # Timeout After 5 Seconds
+      test: ["CMD-SHELL", "pg_isready -U Admin -d ToDoAppDb"]
+      interval: 10s
+      retries: 5
+      timeout: 5s
     networks:
-      - todoapp-network
+      todoapp-network:
+        ipv4_address: 172.30.0.3
 
   seq:
     image: datalust/seq:2026.2
@@ -22,17 +24,18 @@
     restart: unless-stopped
     environment:
       ACCEPT_EULA: "Y"
-      SEQ_FIRSTRUN_ADMINPASSWORD: "Admin" # Set The Admin Password For Seq
+      SEQ_FIRSTRUN_ADMINPASSWORD: "Admin"
     ports:
       - "5341:80"
     volumes:
       - seq_data:/data
     networks:
-      - todoapp-network
+      todoapp-network:
+        ipv4_address: 172.30.0.4
 
   nginx:
     image: argul0/todoapp-nginx:1.0.1
-    restart: always # Always Restart The Container If It Stops
+    restart: always
     ports:
       - "80:80"
       - "443:443"
@@ -44,35 +47,34 @@
         ipv4_address: 172.30.0.2
 
   api:
-    image: argul0/todoapp-api:2.8.0 # Use The Published Docker Image From Docker Hub For Current Version
-    restart: always # Always Restart The Container If It Stops
+    image: argul0/todoapp-api:2.8.0
+    restart: always
     environment:
-      ASPNETCORE_ENVIRONMENT: Production # Set The ASP.NET Core Environment To Production
-      ASPNETCORE_URLS: "http://+:80" # Configure The API To Listen On Port 80
-      ConnectionStrings__DefaultConnection: Host=postgres;Database=ToDoAppDb;Username=Admin;Password=Admin # Database Connection String
-      Serilog__SeqUrl: http://seq # Seq Logging Configuration Pointing To The Seq Container
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: "http://+:80"
+      ConnectionStrings__DefaultConnection: Host=postgres;Database=ToDoAppDb;Username=Admin;Password=Admin
+      Serilog__SeqUrl: http://seq
     depends_on:
       postgres:
-          condition: service_healthy # Ensure The API Waits For PostgreSQL To Be Healthy Before Starting
+        condition: service_healthy
     volumes:
-    - dataprotection_keys:/root/.aspnet/DataProtection-Keys
+      - dataprotection_keys:/root/.aspnet/DataProtection-Keys
     expose:
       - "80"
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:80/health || exit 1"] # Check If The API Is Healthy By Hitting The /health Endpoint
-      interval: 10s # Check Every 10 Seconds
-      retries: 5 # Retry Up To 5 Times Before Marking As Unhealthy
-      timeout: 3s # Timeout After 3 Seconds
+      test: ["CMD-SHELL", "curl -f http://localhost:80/health || exit 1"]
+      interval: 10s
+      retries: 5
+      timeout: 3s
     networks:
-      - todoapp-network
-
-
+      todoapp-network:
+        ipv4_address: 172.30.0.5
 
 volumes:
-  pgdata: # Define A Named Volume For PostgreSQL Data Persistence
-  seq_data: # Define A Named Volume For Seq Data Persistence
+  pgdata:
+  seq_data:
   dataprotection_keys:
-  
+
 networks:
   todoapp-network:
     driver: bridge
